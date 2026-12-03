@@ -1,0 +1,16 @@
+{
+  "key": "RB-2",
+  "kind": "build",
+  "title": "The rows around a member",
+  "ubai": 22750,
+  "hours": 3,
+  "dependsOn": [],
+  "paths": [
+    "src/around.js",
+    "tests/unit/around.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/around.test.mjs"
+  ]
+}

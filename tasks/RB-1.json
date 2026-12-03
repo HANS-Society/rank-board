@@ -1,0 +1,16 @@
+{
+  "key": "RB-1",
+  "kind": "build",
+  "title": "Rank the entries",
+  "ubai": 22750,
+  "hours": 3,
+  "dependsOn": [],
+  "paths": [
+    "src/rank.js",
+    "tests/unit/rank.test.mjs"
+  ],
+  "packages": [],
+  "tests": [
+    "tests/public/rank.test.mjs"
+  ]
+}
