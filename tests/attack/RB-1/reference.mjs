@@ -74,3 +74,14 @@ export function run(count, limit, start = 12345) {
   }
   return numbers;
 }
+
+/** A list in a mixed order that is the same on every machine. */
+export function mixed(list, start = 12345) {
+  const out = [...list];
+  const picks = run(out.length, 2147483647, start);
+  for (let index = out.length - 1; index > 0; index -= 1) {
+    const other = picks[index] % (index + 1);
+    [out[index], out[other]] = [out[other], out[index]];
+  }
+  return out;
+}
