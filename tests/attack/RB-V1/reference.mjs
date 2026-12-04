@@ -111,3 +111,55 @@ export function differs(rows, expected) {
   }
   return null;
 }
+
+/** T1 on one answer of around: null when it holds, or what is wrong. `index` is the member's place on the board. */
+export function faultOf(board, index, size, answer) {
+  const { start, rows } = answer;
+  if (!Number.isInteger(start) || start < 0 || !Array.isArray(rows)) return 'no window';
+  if (rows.length !== Math.min(size, board.length)) return `${rows.length} rows`;
+  if (index < start || index >= start + rows.length) return `the member is not among rows ${start} and on`;
+  if (rows[index - start] !== board[index]) return 'the row of the member is not their row on the board';
+  for (let place = 0; place < rows.length; place += 1) {
+    if (rows[place] !== board[start + place]) return `row ${place} of the window is not row ${start + place}`;
+  }
+  return null;
+}
+
+/** What a call does: 'answer', or the kind of error it throws. */
+export function outcome(call) {
+  try {
+    call();
+    return 'answer';
+  } catch (error) {
+    if (error instanceof TypeError && error.name === 'TypeError') return 'TypeError';
+    if (error instanceof RangeError && error.name === 'RangeError') return 'RangeError';
+    return `another error: ${String(error)}`;
+  }
+}
+
+/** R1 to R5 with B1: what rank does with a value: 'answer', or the kind of error the first broken rule asks for. */
+export function verdict(entries) {
+  if (!Array.isArray(entries)) return 'TypeError';
+  if (entries.length > 10000) return 'RangeError';
+  const list = Array.from(entries);
+  const typed = (one) => one !== null && typeof one === 'object' && typeof one.id === 'string'
+    && typeof one.points === 'bigint' && typeof one.since === 'number' && Number.isFinite(one.since)
+    && one.since % 1 === 0;
+  if (!list.every(typed)) return 'TypeError';
+  const inside = (one) => one.id.length >= 1 && one.id.length <= 64 && one.points >= 0n && one.since >= 0
+    && one.since <= SAFE;
+  if (!list.every(inside)) return 'RangeError';
+  for (let low = 0; low < list.length; low += 1) {
+    for (let high = low + 1; high < list.length; high += 1) {
+      if (list[low].id === list[high].id) return 'RangeError';
+    }
+  }
+  return 'answer';
+}
+
+/** A1 to A3 with B1: what around does with three values: 'answer', or the kind of error the first broken rule asks. */
+export function windowVerdict(ranked, id, size) {
+  if (!Array.isArray(ranked) || typeof id !== 'string') return 'TypeError';
+  if (typeof size !== 'number' || !Number.isFinite(size) || size % 1 !== 0) return 'TypeError';
+  return size < 1 || size > 100 ? 'RangeError' : 'answer';
+}

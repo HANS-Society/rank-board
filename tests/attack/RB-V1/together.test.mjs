@@ -5,21 +5,10 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { around } from '../../../src/around.js';
 import { rank } from '../../../src/rank.js';
-import { SAFE, boardOf, differs, entry, members, mixed, seen } from './reference.mjs';
+import { SAFE, boardOf, differs, entry, faultOf, members, mixed, seen } from './reference.mjs';
 
 /** T1 on one window: the member's row is in it, and its rows are the rows of the board from `start` on, in order. */
-function holds(board, index, size) {
-  const row = board[index];
-  const { start, rows } = around(board, row.id, size);
-  if (!Number.isInteger(start) || start < 0 || !Array.isArray(rows)) return 'no window';
-  if (rows.length !== Math.min(size, board.length)) return `${rows.length} rows`;
-  if (index < start || index >= start + rows.length) return `the member is not among rows ${start} and on`;
-  if (rows[index - start] !== row) return 'the row of the member is not their row on the board';
-  for (let place = 0; place < rows.length; place += 1) {
-    if (rows[place] !== board[start + place]) return `row ${place} of the window is not row ${start + place}`;
-  }
-  return null;
-}
+const holds = (board, index, size) => faultOf(board, index, size, around(board, board[index].id, size));
 
 test('T1: every member of every board of 0 to 120 members, at every size from 1 to 100', () => {
   let count = 0;
